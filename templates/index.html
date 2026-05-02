@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fraud Detection System</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .main {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 20px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 10px;
+            width: 350px;
+            box-shadow: 0px 0px 15px rgba(0,0,0,0.5);
+        }
+
+        input[type="file"] {
+            margin: 15px 0;
+        }
+
+        button {
+            background: #22c55e;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #16a34a;
+        }
+
+        .result {
+            margin-top: 10px;
+            line-height: 1.8;
+        }
+
+        .comparison {
+            margin-top: 20px;
+            background: #334155;
+            padding: 15px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>💳 Fraud Detection Dashboard</h1>
+
+    <div class="main">
+
+        <!-- Upload Section -->
+        <div class="card">
+            <h2>Upload Dataset</h2>
+
+            <form action="/predict" method="post" enctype="multipart/form-data">
+                <input type="file" name="file" required>
+                <br>
+                <button type="submit">Predict</button>
+            </form>
+        </div>
+
+        <!-- Result Section -->
+        <div class="card">
+            <h2>Results</h2>
+
+            {% if result %}
+                <div class="result">
+                    {{ result | safe }}
+                </div>
+            {% else %}
+                <p>No results yet. Upload a file.</p>
+            {% endif %}
+        </div>
+
+        <!-- 🔥 NEW: Comparison Section -->
+        {% if comparisons|length == 2 %}
+        <div class="card comparison">
+            <h2>Comparison</h2>
+
+            <p><b>{{ comparisons[0].file }}</b></p>
+            <p>F1 Score: {{ (comparisons[0].f1*100)|round(2) }}%</p>
+
+            <p><b>{{ comparisons[1].file }}</b></p>
+            <p>F1 Score: {{ (comparisons[1].f1*100)|round(2) }}%</p>
+
+            <hr>
+
+            <b>Insight:</b><br>
+            {% if comparisons[0].f1 > comparisons[1].f1 %}
+                Model performed better on <b>{{ comparisons[0].file }}</b>
+            {% else %}
+                Model performed better on <b>{{ comparisons[1].file }}</b>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>
